@@ -1,0 +1,69 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Jajanpren</title>
+<style>
+:root{--bg:#eef3ef;--card:#fff;--ink:#16241d;--main:#14533c;--pay:#f2b705}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:70px}
+header{background:var(--main);color:#fff;padding:14px 16px;font-weight:700;font-size:20px}
+main{padding:12px;max-width:640px;margin:auto}
+button,input{font:inherit;border-radius:8px;border:1px solid #b9c8bf;padding:10px;background:var(--card);color:var(--ink)}
+input{width:100%;margin-bottom:8px}button{cursor:pointer}.p{background:var(--main);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.grid button{text-align:left;min-height:76px}
+.row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #b9c8bf}.row span{flex:1}
+.total{font-size:30px;font-weight:800;text-align:right;margin:12px 0}
+.pay{background:var(--pay);width:100%;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:8px;gap:8px}nav button{flex:1}
+#struk{display:none;white-space:pre-wrap;font:12px monospace}
+@media print{body>*{display:none!important}body #struk{display:block!important}}
+</style></head><body>
+<header>Jajanpren</header><main id="app"></main>
+<nav><button data-t="jual">Jual</button><button data-t="produk">Produk</button><button data-t="riwayat">Riwayat</button></nav>
+<pre id="struk"></pre>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const rp=n=>'Rp'+n.toLocaleString('id-ID');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let db={produk:[],jual:[]},cart={},tab='jual',edit=-1,bayar='';
+try{db=JSON.parse(localStorage.kasir)||db}catch(e){}
+function save(){try{localStorage.kasir=JSON.stringify(db)}catch(e){alert('Data gagal disimpan')}}
+const items=()=>Object.entries(cart).map(([i,q])=>({...db.produk[i],q,i}));
+const total=()=>items().reduce((a,x)=>a+x.harga*x.q,0);
+function render(){
+ if(tab==='jual'){
+  app.innerHTML=(db.produk.length?'<div class="grid">'+db.produk.map((p,i)=>`<button data-add="${i}"><b>${esc(p.nama)}</b><br>${rp(p.harga)}</button>`).join('')+'</div>':'<p>Belum ada barang. Buka menu Produk untuk menambah.</p>')
+  +items().map(x=>`<div class="row"><span>${esc(x.nama)} × ${x.q}</span>${rp(x.harga*x.q)}<button data-min="${x.i}">−</button></div>`).join('')
+  +`<div class="total">${rp(total())}</div><input id="uang" inputmode="numeric" placeholder="Uang diterima" value="${bayar}"><p id="kembali"></p><button class="pay" id="ok">Bayar</button>`+($('#struk').textContent?'<p><button id="cetak">Cetak struk terakhir</button></p>':'');
+  kembali();
+ }else if(tab==='produk'){
+  const p=db.produk[edit]||{nama:'',harga:''};
+  app.innerHTML=`<input id="nama" placeholder="Nama barang" value="${esc(p.nama)}"><input id="harga" inputmode="numeric" placeholder="Harga" value="${p.harga}"><button class="p" id="simpan">Simpan barang</button>`
+  +db.produk.map((p,i)=>`<div class="row"><span>${esc(p.nama)}<br>${rp(p.harga)}</span><button data-edit="${i}">Ubah</button><button data-del="${i}">Hapus</button></div>`).join('');
+ }else{
+  const hari=new Date().toDateString();
+  const t=db.jual.filter(j=>new Date(j.waktu).toDateString()===hari).reduce((a,j)=>a+j.total,0);
+  app.innerHTML=`<p>Penjualan hari ini</p><div class="total">${rp(t)}</div><button id="backup">Unduh cadangan</button><p>Pulihkan dari cadangan:</p><input type="file" id="file" accept=".json">`
+  +[...db.jual].reverse().map(j=>`<div class="row"><span>${new Date(j.waktu).toLocaleString('id-ID')}<br><small>${j.isi.map(x=>esc(x.nama)+' × '+x.q).join(', ')}</small></span>${rp(j.total)}</div>`).join('');
+ }
+}
+function kembali(){const k=+bayar-total();$('#kembali').textContent=bayar?(k<0?'Uang kurang '+rp(-k):'Kembalian '+rp(k)):''}
+app.addEventListener('input',e=>{if(e.target.id==='uang'){bayar=e.target.value=e.target.value.replace(/\D/g,'');kembali()}});
+app.addEventListener('change',async e=>{if(e.target.id!=='file')return;
+ try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.produk)||!Array.isArray(d.jual))throw 0;
+ if(confirm('Ganti semua data dengan cadangan ini?')){db=d;cart={};save();render()}}catch(x){alert('File cadangan tidak valid')}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.t){tab=d.t;edit=-1}
+ else if(d.add)cart[d.add]=(cart[d.add]||0)+1;
+ else if(d.min){if(!--cart[d.min])delete cart[d.min]}
+ else if(d.edit)edit=+d.edit;
+ else if(d.del){if(!confirm('Hapus barang ini?'))return;db.produk.splice(+d.del,1);cart={};edit=-1;save()}
+ else if(b.id==='simpan'){const nama=$('#nama').value.trim(),harga=+$('#harga').value.replace(/\D/g,'');
+  if(!nama||!harga)return alert('Isi nama dan harga');
+  edit<0?db.produk.push({nama,harga}):db.produk[edit]={nama,harga};edit=-1;save()}
+ else if(b.id==='ok'){const t=total(),u=+bayar;if(!t)return alert('Keranjang kosong');if(u<t)return alert('Uang belum cukup');
+  const isi=items().map(({nama,harga,q})=>({nama,harga,q}));db.jual.push({waktu:Date.now(),isi,total:t});save();
+  $('#struk').textContent='JAJANPREN\n'+new Date().toLocaleString('id-ID')+'\n\n'+isi.map(x=>`${x.nama}\n ${x.q} x ${rp(x.harga)} = ${rp(x.q*x.harga)}`).join('\n')+`\n\nTotal   ${rp(t)}\nBayar   ${rp(u)}\nKembali ${rp(u-t)}\n\nTerima kasih`;
+  cart={};bayar='';alert('Lunas. Kembalian '+rp(u-t))}
+ else if(b.id==='cetak')return print();
+ else if(b.id==='backup'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='cadangan-kasir.json';a.click();return}
+ render()});
+render();
+</script></body></html>
