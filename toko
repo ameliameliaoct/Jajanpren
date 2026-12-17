@@ -1,0 +1,35 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jajanpren</title>
+<style>body{font:16px system-ui;margin:0 auto;max-width:600px;padding:12px;background:#fff0f5;color:#3d1f2b}h1{color:#b8326a;margin:4px 0}summary{font-weight:700;padding:12px 0}button,input,select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:4px 0;border:1px solid #e5a9c0;border-radius:10px;background:#fff;color:inherit;text-align:left}input[type=checkbox]{width:auto}#kirim{background:#168a45;color:#fff;text-align:center;font-weight:700}small{display:block;color:#7a5664}img{width:100%}</style>
+<h1>Jajanpren</h1><p id="st"></p><div id="menu"></div>
+<h3>Pesananmu</h3><div id="cart"></div><textarea id="lain" placeholder="Pesanan lain (menu satuan, apk premium, dll). Harga dikonfirmasi admin"></textarea>
+<h3>Data pesanan</h3><input id="nama" placeholder="Nama"><select id="cara"><option>Diantar</option><option>Ambil sendiri</option><option>Jasa online (tanpa antar)</option></select><input id="alamat" placeholder="Alamat (kalau diantar)"><input id="outlet" placeholder="Outlet yang diinginkan"><input id="jam" placeholder="Jam / deadline"><input id="note" placeholder="Catatan: less sugar, less ice, dll">
+<h3>Pembayaran</h3><img src="qris.jpg" alt="QRIS Jajanpren" onerror="this.outerHTML='<p>QRIS belum tersedia, minta ke admin lewat WA.</p>'">
+<label><input type="checkbox" id="lunas"> Saya sudah bayar dan akan lampirkan bukti di WA</label><button id="kirim">Kirim pesanan ke WA</button>
+<script>
+const STATUS="buka"; // ganti "tutup" kalau libur
+const WA="6287808205608";
+const M={
+"Promo Single Era":["Single Era (1 minum + 1 makan)|24|Kenangan Mantan, Spanish Latte, Americano, Lemon Black Tea, Babyccino, OG Thai Tea, Taro Milk + Sugar Donut / Roti Coklat / Roti Susu"],
+"Kopi Kenangan":["2 Regular A|31|Butterscotch Sea Salt, Dua Shot OG Aren, Matcha Latte, Oatside Latte, Vanilla Frappe","2 Regular B|32|Caramel Latte, Dutch Chocolate, Hazelnut Latte, Matcha Espresso, Milk Oreo Crumble, Oreo Shake, Vanilla Latte","2 Regular C|33|Mantan Frappe, Caramel Macchiato, Dua Shot Iced Shaken, Hazelnut Dutch Choco, Mocha Latte","2 Regular D|35|Dutch Choco Frappe, Butterscotch Frappe","2 Large A|31|Mantan, Spanish Latte, Taro Milk","2 Large B|32|Taro Cloud Matcha, Milk Tea, Butterscotch Aren, Raspberry Hibiscus, Latte, Oatside Mantan, Cappuccino","3 Regular|34|Babyccino, Mantan, OG Thai Tea, Spanish Latte, Taro Cloud Milk Tea, Taro Milk","Paket A: 2 Mantan + 2 Roti Coklat|34|","Paket B: 2 Spanish Latte + 2 Sugar Donut|34|"],
+"Fore":["A: Kopi Tani + Salt Bread|35|","B: Bumi Latte + Butter Croissant|39|","C: Aren Latte + Pain au Chocolat|46|","D: Matcha + Almond Croissant|47|","E: 2 Kopi Tani + 2 Salt Bread|69|","F: 2 Bumi Latte + 2 Butter Croissant|77|","G: 2 Aren Latte + 2 Pain au Chocolat|90|","H: 2 Salt Bread|30|","I: 2 Butter Croissant|38|","J: 2 Roll Cake|43|bebas varian","K: 2 Almond Croissant|56|"],
+"Fore 2 / 3 cup":[["A",39,58,"Kopi Tani, Bumi Latte, Classic Milo"],["B",43,64,"Salted Spanish, Malty Latte"],["C",46,68,"Aren, Pandan, Cafe Latte, Cappuccino, Starrycano, Sunrise Mont-Black, Manuka/Triple Peach Americano, Coco Peach, Lychee Yakult, Tea"],["D",49,73,"Cheese Macchiato, Dirty Matchapresso, Berry Manuka, Matcha Butter Salt, Sunny Citrus"],["E",52,77,"Butterscotch Sea Salt, Buttercream, Berry Choco Cheese, Double Shaken"],["F",53,79,"Matcha, Ice Blended, Dark Chocolate, Caramel Praline, Buttercream Tiramisu"],["G",61,90,"Nutty Oat Latte, Almond Choco"]].flatMap(([n,a,b,o])=>[`2 cup ${n}|${a}|${o}`,`3 cup ${n}|${b}|${o}`]),
+"Janji Jiwa":[["A",27,"E",39,"Americano, Sahabat Latte/Vanilla/Caramel/Hazelnut"],["B",33,"F",49,"Kopi Susu, Latte, Latte X, Earl Grey Tea, Chocolate, Jasmine Milk Tea"],["C",37,"G",55,"Vanilla/Hazelnut/Caramel Latte, Thai/Earl Grey Milk Tea, Jasmine Latte, Hazelnut Choco, Ube Matcha, Ube Coconut"],["D",42,"H",62,"Matcha, Caramel Macchiato, Mocha, Royale Milo, Milo/Milo Mocha Macchiato, Double Shaken"]].flatMap(([x,a,y,b,o])=>[`2 cup ${x}|${a}|${o}`,`3 cup ${y}|${b}|${o}`]),
+"Tomoro":["3 Reg A|47|Matcha, Oat, Cheese Cloud Choco, Caffe Latte, Mocha, Cappuccino, Caramel Macchiato/Cheese, Spanish, Chocolate","3 Reg B|37|Americano, Kopi Aren, Peach/Strawberry Americano, Peach/Strawberry Jasmine","2 Reg A|35|Oat, Cheese Cloud, Latte, Mocha, Cappuccino, Caramel, Spanish, Coconut Aren, Chocolate","2 Reg B|28|Americano, Kopi Aren, Peach/Strawberry series, Strawberry Coconut Frappe"],
+"Jasa Dokumen":["Ketik Word, materi sudah ada (per hal)|2|","Rapikan dokumen (per hal)|3|","Daftar isi & nomor halaman|5|","Daftar tabel|2|","CV ATS|25|","Surat lamaran|15|"]};
+const $=id=>document.getElementById(id),rp=n=>"Rp"+(n*1000).toLocaleString("id-ID"),C=[];
+for(const [judul,list] of Object.entries(M)){const d=document.createElement("details");d.innerHTML="<summary>"+judul+"</summary>";
+ for(const s of list){const [n,h,o]=s.split("|"),b=document.createElement("button");b.innerHTML=`${n} <b>${rp(+h)}</b><small>${o}</small>`;
+  b.onclick=()=>{let p="";if(o){p=prompt("Tulis pilihanmu:\n"+o);if(!p)return}C.push({n:judul+" - "+n,h:+h,p});tampil()};d.append(b)}
+ $("menu").append(d)}
+const total=()=>C.reduce((a,x)=>a+x.h,0);
+function tampil(){$("cart").textContent="";C.forEach((x,i)=>{const b=document.createElement("button");b.textContent=`${x.n} ${x.p?"("+x.p+")":""} ${rp(x.h)}  ✕ hapus`;b.onclick=()=>{C.splice(i,1);tampil()};$("cart").append(b)});$("cart").append("Total: "+rp(total()))}
+tampil();
+$("st").textContent=STATUS==="buka"?"🟢 Sedang BUKA":"🔴 Sedang TUTUP";$("kirim").disabled=STATUS!=="buka";
+$("kirim").onclick=()=>{const v=id=>$(id).value.trim();
+ if(!C.length&&!v("lain"))return alert("Pilih menu dulu");
+ if(!v("nama"))return alert("Isi nama dulu");
+ if(v("cara")==="Diantar"&&!v("alamat"))return alert("Isi alamat dulu");
+ if(!$("lunas").checked&&!v("lain"))return alert("Bayar dulu, lalu centang");
+ const t=`*ORDER JAJANPREN*\nNama: ${v("nama")}\nMetode: ${v("cara")}\nAlamat: ${v("alamat")||"-"}\nOutlet: ${v("outlet")||"-"}\nJam/deadline: ${v("jam")||"-"}\n\n*Pesanan:*\n${C.map((x,i)=>`${i+1}. ${x.n}${x.p?" ("+x.p+")":""} = ${rp(x.h)}`).join("\n")}\nLainnya: ${v("lain")||"-"}\nCatatan: ${v("note")||"-"}\n\n*Total menu: ${rp(total())}* (belum ongkir/jastip)\nPembayaran: ${$("lunas").checked?"QRIS, bukti saya lampirkan":"menunggu total dari admin"}`;
+ location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(t)};
+</script></html>
