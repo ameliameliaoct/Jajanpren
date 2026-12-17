@@ -1,50 +1,58 @@
 <!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jajanpren</title>
-<style>body{font:16px system-ui;margin:0 auto;max-width:600px;padding:12px;background:#fff0f5;color:#3d1f2b}h1{color:#b8326a;margin:4px 0}summary{font-weight:700;padding:12px 0}button,input,select,textarea{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:4px 0;border:1px solid #e5a9c0;border-radius:10px;background:#fff;color:inherit;text-align:left}input[type=checkbox]{width:auto}#kirim{background:#168a45;color:#fff;text-align:center;font-weight:700}small{display:block;color:#7a5664}img{width:100%}</style>
-<h1>Jajanpren</h1><p id="st"></p><div id="menu"></div>
-<h3>Pesananmu</h3><div id="cart"></div><textarea id="lain" placeholder="Pesanan lain (menu satuan, apk premium, dll). Harga dikonfirmasi admin"></textarea>
-<h3>Data pesanan</h3><input id="nama" placeholder="Nama"><select id="cara"><option>Diantar</option><option>Ambil sendiri</option><option>Jasa online (tanpa antar)</option></select><input id="alamat" placeholder="Alamat (kalau diantar)"><input id="outlet" placeholder="Outlet yang diinginkan"><input id="jam" placeholder="Jam / deadline"><input id="note" placeholder="Catatan: less sugar, less ice, dll">
-<h3>Pembayaran</h3><img src="qris.jpg" alt="QRIS Jajanpren" onerror="this.outerHTML='<p>QRIS belum tersedia, minta ke admin lewat WA.</p>'">
-<label><input type="checkbox" id="lunas"> Saya sudah bayar dan akan lampirkan bukti di WA</label><button id="kirim">Kirim pesanan ke WA</button>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui;margin:0 auto;max-width:520px;padding:0 14px 100px;background:#fff5f8;color:#3d1f2b}
+header{margin:0 -14px 14px;padding:28px 16px;background:linear-gradient(135deg,#d6457f,#8e2457);color:#fff;text-align:center;border-radius:0 0 30px 30px}
+header h1{margin:0;font-size:34px}
+button,input,select{font:inherit;width:100%;padding:14px;margin:5px 0;border-radius:16px;border:1px solid #f0c3d5;background:#fff;color:inherit}
+.big{color:#fff;border:0;font-weight:700;text-align:left;font-size:18px}
+.item{text-align:left;box-shadow:0 3px 8px #b8326a1c}.item b{float:right;color:#c7386f}small{display:block;color:#8a6272}
+.go{background:#168a45;color:#fff;border:0;font-weight:700}
+#bar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:492px;background:#d6457f;color:#fff;border:0;border-radius:30px;font-weight:700}
+#sheet{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end}#sheet>div{background:#fff5f8;width:100%;max-width:520px;margin:auto auto 0;padding:16px;border-radius:24px 24px 0 0;max-height:90%;overflow:auto}
+[hidden]{display:none!important}img{width:100%}
+</style>
+<header><h1>🛍️ Jajanpren</h1><p id="st"></p></header><main id="app"></main><button id="bar" hidden></button><div id="sheet" hidden><div id="box"></div></div>
 <script>
-const STATUS="buka"; // ganti "tutup" kalau libur
 const WA="6287808205608";
-const M={
-"Promo Single Era":["Single Era (1 minum + 1 makan)|24|Kenangan Mantan, Spanish Latte, Americano, Lemon Black Tea, Babyccino, OG Thai Tea, Taro Milk + Sugar Donut / Roti Coklat / Roti Susu"],
-"Kopi Kenangan":["2 Regular A|31|Butterscotch Sea Salt, Dua Shot OG Aren, Matcha Latte, Oatside Latte, Vanilla Frappe","2 Regular B|32|Caramel Latte, Dutch Chocolate, Hazelnut Latte, Matcha Espresso, Milk Oreo Crumble, Oreo Shake, Vanilla Latte","2 Regular C|33|Mantan Frappe, Caramel Macchiato, Dua Shot Iced Shaken, Hazelnut Dutch Choco, Mocha Latte","2 Regular D|35|Dutch Choco Frappe, Butterscotch Frappe","2 Large A|31|Mantan, Spanish Latte, Taro Milk","2 Large B|32|Taro Cloud Matcha, Milk Tea, Butterscotch Aren, Raspberry Hibiscus, Latte, Oatside Mantan, Cappuccino","3 Regular|34|Babyccino, Mantan, OG Thai Tea, Spanish Latte, Taro Cloud Milk Tea, Taro Milk","Paket A: 2 Mantan + 2 Roti Coklat|34|","Paket B: 2 Spanish Latte + 2 Sugar Donut|34|"],
-"Fore":["A: Kopi Tani + Salt Bread|35|","B: Bumi Latte + Butter Croissant|39|","C: Aren Latte + Pain au Chocolat|46|","D: Matcha + Almond Croissant|47|","E: 2 Kopi Tani + 2 Salt Bread|69|","F: 2 Bumi Latte + 2 Butter Croissant|77|","G: 2 Aren Latte + 2 Pain au Chocolat|90|","H: 2 Salt Bread|30|","I: 2 Butter Croissant|38|","J: 2 Roll Cake|43|bebas varian","K: 2 Almond Croissant|56|"],
-"Fore 2 / 3 cup":[["A",39,58,"Kopi Tani, Bumi Latte, Classic Milo"],["B",43,64,"Salted Spanish, Malty Latte"],["C",46,68,"Aren, Pandan, Cafe Latte, Cappuccino, Starrycano, Sunrise Mont-Black, Manuka/Triple Peach Americano, Coco Peach, Lychee Yakult, Tea"],["D",49,73,"Cheese Macchiato, Dirty Matchapresso, Berry Manuka, Matcha Butter Salt, Sunny Citrus"],["E",52,77,"Butterscotch Sea Salt, Buttercream, Berry Choco Cheese, Double Shaken"],["F",53,79,"Matcha, Ice Blended, Dark Chocolate, Caramel Praline, Buttercream Tiramisu"],["G",61,90,"Nutty Oat Latte, Almond Choco"]].flatMap(([n,a,b,o])=>[`2 cup ${n}|${a}|${o}`,`3 cup ${n}|${b}|${o}`]),
-"Janji Jiwa":[["A",27,"E",39,"Americano, Sahabat Latte/Vanilla/Caramel/Hazelnut"],["B",33,"F",49,"Kopi Susu, Latte, Latte X, Earl Grey Tea, Chocolate, Jasmine Milk Tea"],["C",37,"G",55,"Vanilla/Hazelnut/Caramel Latte, Thai/Earl Grey Milk Tea, Jasmine Latte, Hazelnut Choco, Ube Matcha, Ube Coconut"],["D",42,"H",62,"Matcha, Caramel Macchiato, Mocha, Royale Milo, Milo/Milo Mocha Macchiato, Double Shaken"]].flatMap(([x,a,y,b,o])=>[`2 cup ${x}|${a}|${o}`,`3 cup ${y}|${b}|${o}`]),
-"Tomoro":["3 Reg A|47|Matcha, Oat, Cheese Cloud Choco, Caffe Latte, Mocha, Cappuccino, Caramel Macchiato/Cheese, Spanish, Chocolate","3 Reg B|37|Americano, Kopi Aren, Peach/Strawberry Americano, Peach/Strawberry Jasmine","2 Reg A|35|Oat, Cheese Cloud, Latte, Mocha, Cappuccino, Caramel, Spanish, Coconut Aren, Chocolate","2 Reg B|28|Americano, Kopi Aren, Peach/Strawberry series, Strawberry Coconut Frappe"],
-"Jasa Dokumen":["Ketik Word, materi sudah ada (per hal)|2|","Rapikan dokumen (per hal)|3|","Daftar isi & nomor halaman|5|","Daftar tabel|2|","CV ATS|25|","Surat lamaran|15|"]};
-const $=id=>document.getElementById(id),rp=n=>"Rp"+(n*1000).toLocaleString("id-ID"),C=[];
-for(const [judul,list] of Object.entries(M)){const d=document.createElement("details");d.innerHTML="<summary>"+judul+"</summary>";
- for(const s of list){const [n,h,o]=s.split("|"),b=document.createElement("button");b.innerHTML=`${n} <b>${rp(+h)}</b><small>${o}</small>`;
-  b.onclick=()=>{let p="";if(o){p=prompt("Tulis pilihanmu:\n"+o);if(!p)return}C.push({n:judul+" - "+n,h:+h,p});tampil()};d.append(b)}
- $("menu").append(d)}
-const total=()=>C.reduce((a,x)=>a+x.h,0);
-function tampil(){$("cart").textContent="";C.forEach((x,i)=>{const b=document.createElement("button");b.textContent=`${x.n} ${x.p?"("+x.p+")":""} ${rp(x.h)}  ✕ hapus`;b.onclick=()=>{C.splice(i,1);tampil()};$("cart").append(b)});$("cart").append("Total: "+rp(total()))}
-tampil();
-$("st").textContent=STATUS==="buka"?"🟢 Sedang BUKA":"🔴 Sedang TUTUP";$("kirim").disabled=STATUS!=="buka";
-$("kirim").onclick=()=>{const v=id=>$(id).value.trim();
- if(!C.length&&!v("lain"))return alert("Pilih menu dulu");
- if(!v("nama"))return alert("Isi nama dulu");
- if(v("cara")==="Diantar"&&!v("alamat"))return alert("Isi alamat dulu");
- if(!$("lunas").checked&&!v("lain"))return alert("Bayar dulu, lalu centang");
- const t=`*ORDER JAJANPREN*\nNama: ${v("nama")}\nMetode: ${v("cara")}\nAlamat: ${v("alamat")||"-"}\nOutlet: ${v("outlet")||"-"}\nJam/deadline: ${v("jam")||"-"}\n\n*Pesanan:*\n${C.map((x,i)=>`${i+1}. ${x.n}${x.p?" ("+x.p+")":""} = ${rp(x.h)}`).join("\n")}\nLainnya: ${v("lain")||"-"}\nCatatan: ${v("note")||"-"}\n\n*Total menu: ${rp(total())}* (belum ongkir/jastip)\nPembayaran: ${$("lunas").checked?"QRIS, bukti saya lampirkan":"menunggu total dari admin"}`;
- location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(t)};
-</script><style>
-body{background:#fff5f8;padding:0 14px 96px}
-h1{position:sticky;top:0;z-index:2;margin:0 -14px;padding:16px;background:#d6457f;color:#fff;text-align:center;border-radius:0 0 22px 22px;box-shadow:0 4px 12px #d6457f55}
-#st{text-align:center;font-weight:700}
-details{background:#fff;border-radius:18px;padding:0 12px;margin:10px 0;box-shadow:0 3px 10px #b8326a22}
-details[open]{padding-bottom:10px}
-summary{font-size:17px;padding:16px 4px}
-#menu button{border:0;background:#fff0f6;border-radius:14px;padding:12px}
-#menu button b{float:right;color:#d6457f}
-button:active{transform:scale(.97)}
-h3{margin:22px 0 6px}
-input,select,textarea{border-radius:14px}
-#kirim{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:572px;padding:16px;border:0;border-radius:30px;box-shadow:0 6px 16px #0004}
-#kirim:active{transform:translateX(-50%) scale(.97)}
-#kirim:disabled{background:#999}
-</style></html>
+const TOKO="buka"; // ganti "tutup" kalau libur
+const B=[
+["Fore","🌿","#2e6b4f",["A: Kopi Tani + Salt Bread|35","B: Bumi Latte + Butter Croissant|39","C: Aren Latte + Pain au Chocolat|46","D: Matcha + Almond Croissant|47","E: 2 Kopi Tani + 2 Salt Bread|69","F: 2 Bumi Latte + 2 Butter Croissant|77","G: 2 Aren Latte + 2 Pain au Chocolat|90","H: 2 Salt Bread|30","I: 2 Butter Croissant|38","J: 2 Roll Cake|43|bebas varian","K: 2 Almond Croissant|56",
+...[["A",39,58,"Kopi Tani, Bumi Latte, Classic Milo"],["B",43,64,"Salted Spanish, Malty Latte"],["C",46,68,"Aren, Pandan, Cafe Latte, Cappuccino, Starrycano, Sunrise Mont-Black, Manuka/Triple Peach Americano, Coco Peach, Lychee Yakult, Tea"],["D",49,73,"Cheese Macchiato, Dirty Matchapresso, Berry Manuka, Matcha Butter Salt, Sunny Citrus"],["E",52,77,"Butterscotch Sea Salt, Buttercream, Berry Choco Cheese, Double Shaken"],["F",53,79,"Matcha, Ice Blended, Dark Chocolate, Caramel Praline, Buttercream Tiramisu"],["G",61,90,"Nutty Oat Latte, Almond Choco"]].flatMap(([n,a,b,o])=>[`2 cup ${n}|${a}|${o}`,`3 cup ${n}|${b}|${o}`])]],
+["Kopken","☕","#a8323e",["Single Era (1 minum + 1 makan)|24|Mantan, Spanish Latte, Americano, Lemon Black Tea, Babyccino, OG Thai Tea, Taro Milk + Sugar Donut / Roti Coklat / Roti Susu","2 Regular A|31|Butterscotch Sea Salt, Dua Shot OG Aren, Matcha Latte, Oatside Latte, Vanilla Frappe","2 Regular B|32|Caramel Latte, Dutch Chocolate, Hazelnut Latte, Matcha Espresso, Milk Oreo Crumble, Oreo Shake, Vanilla Latte","2 Regular C|33|Mantan Frappe, Caramel Macchiato, Iced Shaken, Hazelnut Dutch Choco, Mocha Latte","2 Regular D|35|Dutch Choco Frappe, Butterscotch Frappe","2 Large A|31|Mantan, Spanish Latte, Taro Milk","2 Large B|32|Taro Cloud Matcha, Milk Tea, Butterscotch Aren, Raspberry Hibiscus, Latte, Oatside Mantan, Cappuccino","3 Regular|34|Babyccino, Mantan, OG Thai Tea, Spanish Latte, Taro Cloud Milk Tea, Taro Milk","Paket A: 2 Mantan + 2 Roti Coklat|34","Paket B: 2 Spanish Latte + 2 Sugar Donut|34"]],
+["Tomoro","🧋","#c4621d",["3 Reg A|47|Matcha, Oat, Cheese Cloud Choco, Caffe Latte, Mocha, Cappuccino, Caramel Macchiato, Caramel Cheese, Spanish, Chocolate","3 Reg B|37|Americano, Kopi Aren, Peach/Strawberry Americano, Peach/Strawberry Jasmine","2 Reg A|35|Oat, Cheese Cloud, Latte, Mocha, Cappuccino, Caramel, Spanish, Coconut Aren, Chocolate","2 Reg B|28|Americano, Kopi Aren, Peach/Strawberry series, Strawberry Coconut Frappe"]],
+["Janji Jiwa","🥤","#7a1f35",[["A",27,"E",39,"Americano, Sahabat Latte/Vanilla/Caramel/Hazelnut"],["B",33,"F",49,"Kopi Susu, Latte, Latte X, Earl Grey Tea, Chocolate, Jasmine Milk Tea"],["C",37,"G",55,"Vanilla/Hazelnut/Caramel Latte, Thai/Earl Grey Milk Tea, Jasmine Latte, Hazelnut Choco, Ube Matcha, Ube Coconut"],["D",42,"H",62,"Matcha, Caramel Macchiato, Mocha, Royale Milo, Milo/Milo Mocha Macchiato, Double Shaken"]].flatMap(([x,a,y,b,o])=>[`2 cup ${x}|${a}|${o}`,`3 cup ${y}|${b}|${o}`])],
+["Apk Prem","📱","#7b4bb3","Canva,Netflix,YouTube,Spotify,CapCut,ChatGPT,Viu,WeTV,iQIYI,Vidio,Disney+,HBO Max,Prime Video,Crunchyroll".split(",").map(n=>n+"|0")]];
+const $=i=>document.getElementById(i),C=[],D={};
+const rp=n=>n?"Rp"+(n*1000).toLocaleString("id-ID"):"tanya harga";
+const total=()=>C.reduce((a,x)=>a+x.h*x.q,0);
+const el=(t,a={},p=$("app"))=>p.appendChild(Object.assign(document.createElement(t),a));
+const line=x=>`${x.q}x ${x.b} - ${x.n}${x.d?" ("+x.d+")":""}`;
+function show(){const h=location.hash.slice(1),a=$("app");a.textContent="";$("sheet").hidden=true;scrollTo(0,0);
+ if(h==="co")checkout();else if(B[h]){const [nama,,,list]=B[h];
+  el("button",{textContent:"← Kembali",onclick:()=>location.hash=""});el("h2",{textContent:nama});
+  if(h!=4)el("input",{placeholder:"Outlet "+nama+" yang kamu mau",value:D[h]||"",oninput:e=>D[h]=e.target.value});
+  list.forEach(s=>{const [n,p,o]=s.split("|"),b=el("button",{className:"item",onclick:()=>pilih(h,n,+p,o)});b.append(n);el("b",{textContent:rp(+p)},b);if(o)el("small",{textContent:o},b)})}
+ else B.forEach(([n,i,w],k)=>el("button",{className:"big",textContent:i+"  "+n+"  ›",onclick:()=>location.hash=k}).style.background=w);
+ bar(h)}
+function bar(h){$("bar").hidden=!C.length||h==="co";$("bar").textContent=`🛒 Keranjang (${C.length}) · ${rp(total())}`}
+function pilih(k,n,h,o){const x=$("box");x.textContent="";$("sheet").hidden=false;el("h3",{textContent:n},x);if(o)el("small",{textContent:o},x);
+ const app=k==4,v=el("input",{placeholder:app?"Paket & durasi, misal 1 bulan":"Tulis pilihan menumu"},x);
+ const sel=list=>{const s=el("select",{},x);list.forEach(t=>el("option",{textContent:t},s));return s};
+ const g=app?0:sel(["Gula normal","Less sugar","No sugar"]),i=app?0:sel(["Es normal","Less ice","No ice"]),q=sel([1,2,3,4,5]);
+ el("button",{className:"go",textContent:"Tambah ke keranjang",onclick:()=>{if((o||app)&&!v.value.trim())return alert("Isi pilihanmu dulu");
+  C.push({k,b:B[k][0],n,h,q:+q.value,d:[v.value.trim(),g&&g.value,i&&i.value].filter(Boolean).join(", ")});$("sheet").hidden=true;bar(String(k))}},x);
+ el("button",{textContent:"Batal",onclick:()=>$("sheet").hidden=true},x)}
+function checkout(){el("button",{textContent:"← Tambah menu",onclick:()=>location.hash=""});el("h2",{textContent:"Pesananmu"});
+ C.forEach((x,i)=>el("button",{className:"item",textContent:`${line(x)} = ${rp(x.h*x.q)}  ✕`,onclick:()=>{C.splice(i,1);show()}}));
+ el("h3",{textContent:"Total: "+rp(total())});
+ const nama=el("input",{placeholder:"Nama"}),al=el("input",{placeholder:"Alamat antar / ambil sendiri"}),cat=el("input",{placeholder:"Catatan"});
+ el("p",{textContent:"Bayar QRIS, lalu lampirkan buktinya di WA. Apk prem dibayar setelah admin kasih harga."});
+ el("img",{src:"qris.jpg",alt:"QRIS belum tersedia, minta ke admin"});
+ el("button",{className:"go",textContent:"Kirim pesanan ke WA",onclick:()=>{
+  if(TOKO!=="buka")return alert("Toko sedang tutup");
+  if(!C.length||!nama.value.trim()||!al.value.trim())return alert("Lengkapi pesanan, nama, dan alamat");
+  const out=[...new Set(C.filter(x=>x.k!=4).map(x=>x.b+": "+(D[x.k]||"-")))].join(", ");
+  location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(`*ORDER JAJANPREN*\nNama: ${nama.value}\nAlamat: ${al.value}\nOutlet: ${out||"-"}\n\n${C.map(x=>line(x)+" = "+rp(x.h*x.q)).join("\n")}\n\n*Total: ${rp(total())}* (belum ongkir/fee, apk prem menyusul)\nCatatan: ${cat.value||"-"}\nBukti bayar saya lampirkan setelah transfer.`)}})}
+$("st").textContent=TOKO==="buka"?"🟢 Sedang buka":"🔴 Sedang tutup";
+$("bar").onclick=()=>location.hash="co";onhashchange=show;show();
+</script></html>
