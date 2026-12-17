@@ -32,4 +32,19 @@ $("kirim").onclick=()=>{const v=id=>$(id).value.trim();
  if(!$("lunas").checked&&!v("lain"))return alert("Bayar dulu, lalu centang");
  const t=`*ORDER JAJANPREN*\nNama: ${v("nama")}\nMetode: ${v("cara")}\nAlamat: ${v("alamat")||"-"}\nOutlet: ${v("outlet")||"-"}\nJam/deadline: ${v("jam")||"-"}\n\n*Pesanan:*\n${C.map((x,i)=>`${i+1}. ${x.n}${x.p?" ("+x.p+")":""} = ${rp(x.h)}`).join("\n")}\nLainnya: ${v("lain")||"-"}\nCatatan: ${v("note")||"-"}\n\n*Total menu: ${rp(total())}* (belum ongkir/jastip)\nPembayaran: ${$("lunas").checked?"QRIS, bukti saya lampirkan":"menunggu total dari admin"}`;
  location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(t)};
-</script></html>
+</script><style>
+body{background:#fff5f8;padding:0 14px 96px}
+h1{position:sticky;top:0;z-index:2;margin:0 -14px;padding:16px;background:#d6457f;color:#fff;text-align:center;border-radius:0 0 22px 22px;box-shadow:0 4px 12px #d6457f55}
+#st{text-align:center;font-weight:700}
+details{background:#fff;border-radius:18px;padding:0 12px;margin:10px 0;box-shadow:0 3px 10px #b8326a22}
+details[open]{padding-bottom:10px}
+summary{font-size:17px;padding:16px 4px}
+#menu button{border:0;background:#fff0f6;border-radius:14px;padding:12px}
+#menu button b{float:right;color:#d6457f}
+button:active{transform:scale(.97)}
+h3{margin:22px 0 6px}
+input,select,textarea{border-radius:14px}
+#kirim{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 28px);max-width:572px;padding:16px;border:0;border-radius:30px;box-shadow:0 6px 16px #0004}
+#kirim:active{transform:translateX(-50%) scale(.97)}
+#kirim:disabled{background:#999}
+</style></html>
