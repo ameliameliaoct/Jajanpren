@@ -55,4 +55,21 @@ function checkout(){el("button",{textContent:"← Tambah menu",onclick:()=>locat
   location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(`*ORDER JAJANPREN*\nNama: ${nama.value}\nAlamat: ${al.value}\nOutlet: ${out||"-"}\n\n${C.map(x=>line(x)+" = "+rp(x.h*x.q)).join("\n")}\n\n*Total: ${rp(total())}* (belum ongkir/fee, apk prem menyusul)\nCatatan: ${cat.value||"-"}\nBukti bayar saya lampirkan setelah transfer.`)}})}
 $("st").textContent=TOKO==="buka"?"🟢 Sedang buka":"🔴 Sedang tutup";
 $("bar").onclick=()=>location.hash="co";onhashchange=show;show();
-</script></html>
+</script></html><script>
+document.querySelector("h1").textContent="Jajanpren";
+B.forEach(b=>b[1]="");
+checkout=function(){
+ el("button",{textContent:"← Tambah menu",onclick:()=>location.hash=""});el("h2",{textContent:"Pesananmu"});
+ C.forEach((x,i)=>el("button",{className:"item",textContent:`${line(x)} = ${rp(x.h*x.q)}  ✕`,onclick:()=>{C.splice(i,1);show()}}));
+ el("h3",{textContent:"Total: "+rp(total())});
+ const nama=el("input",{placeholder:"Nama"}),jam=el("select");
+ el("option",{textContent:"Ambil sekarang"},jam);
+ for(let m=600;m<1320;m+=15)el("option",{textContent:"Pick up jam "+Math.floor(m/60)+"."+String(m%60).padStart(2,"0")},jam);
+ el("img",{src:"qris.jpg",alt:"QRIS belum tersedia, minta ke admin"});
+ el("button",{className:"go",textContent:"Kirim pesanan ke WA",onclick:()=>{
+  if(TOKO!=="buka")return alert("Toko sedang tutup");
+  if(!C.length||!nama.value.trim())return alert("Isi pesanan dan nama dulu");
+  const out=[...new Set(C.filter(x=>x.k!=4).map(x=>x.b+": "+(D[x.k]||"-")))].join(", ");
+  location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(`*ORDER JAJANPREN*\nNama: ${nama.value}\nWaktu: ${jam.value}\nOutlet: ${out||"-"}\n\n${C.map(x=>line(x)+" = "+rp(x.h*x.q)).join("\n")}\n\n*Total: ${rp(total())}*\nBukti bayar saya lampirkan.`)}})};
+show();
+</script>
